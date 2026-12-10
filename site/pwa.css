@@ -1,6 +1,0 @@
-.pwa-mode #side-left, .pwa-mode #side-right { display: none !important; }
-.pwa-mode .pwa-install[hidden] { display: none; }
-.pwa-mode .pwa-help { min-width: 32px; }
-.pwa-guide { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
-.pwa-guide p { margin: 6px 0; color: var(--muted); }
-body.pwa-mode { min-width: 320px; }
