@@ -489,6 +489,49 @@ export const ENTITIES = [
   },
 
   {
+    id: 'coordinates',
+    tab: 'numbers',
+    title: 'Географические координаты',
+    hint: 'широта, долгота (десятичные градусы)',
+    gen() {
+      // Реалистичные точки для тестовых задач вокруг Москвы.
+      if (Math.random() < 0.1) return '55.819051, 37.371861';
+      const latitude = 55.5 + Math.random() * 0.7;
+      const longitude = 36.8 + Math.random() * 1.1;
+      return `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+    },
+    validate(s) {
+      const raw = String(s).trim();
+      if (!raw) return ['пустое значение'];
+      const match = raw.match(/^(-?\d+(?:[.,]\d+)?)\s*[,;]\s*(-?\d+(?:[.,]\d+)?)$/);
+      if (!match) return ['ожидается формат «широта, долгота»'];
+      const lat = Number(match[1].replace(',', '.'));
+      const lon = Number(match[2].replace(',', '.'));
+      const issues = [];
+      if (lat < -90 || lat > 90) issues.push('широта должна быть от -90 до 90');
+      if (lon < -180 || lon > 180) issues.push('долгота должна быть от -180 до 180');
+      return issues;
+    },
+    breaks(v) {
+      const [lat, lon] = String(v).split(',').map((part) => part.trim());
+      return [
+        { kind: 'invalid', group: 'Структура', label: 'нет долготы', value: lat, main: true },
+        { kind: 'invalid', group: 'Структура', label: 'нет широты', value: lon },
+        { kind: 'invalid', group: 'Диапазон', label: 'широта выше 90', value: `91, ${lon}` },
+        { kind: 'invalid', group: 'Диапазон', label: 'долгота выше 180', value: `${lat}, 181` },
+        { kind: 'invalid', group: 'Формат', label: 'текст вместо широты', value: `широта, ${lon}` },
+        { kind: 'invalid', group: 'Формат', label: 'десятичная запятая без разделителя пары', value: `${lat.replace('.', ',')} ${lon}` },
+        { kind: 'invalid', group: 'Формат', label: 'пусто', value: '' },
+        { kind: 'invalid', group: 'Структура', label: 'три координаты', value: `${lat}, ${lon}, 1` },
+        { kind: 'invalid', group: 'Формат', label: 'широта и долгота слиты', value: `${lat}${lon}` },
+        { kind: 'edge', group: 'Границы', label: 'нулевые координаты', value: '0, 0' },
+        { kind: 'edge', group: 'Формат', label: 'точка с запятой-разделителем', value: `${lat}; ${lon}` },
+        { kind: 'format', group: 'Другая запись', label: 'пробел вместо запятой', value: `${lat} ${lon}` },
+      ].filter((b) => b.value !== v);
+    },
+  },
+
+  {
     id: 'kadastr_mo',
     tab: 'numbers',
     title: 'Кадастровый номер (МО)',
